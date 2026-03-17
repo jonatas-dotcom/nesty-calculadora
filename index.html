@@ -48,6 +48,27 @@ body {
 .header h1 { font-size: 0.92rem; font-weight: 600; color: var(--ink); }
 .header span { font-size: 0.85rem; font-weight: 400; color: var(--ink-3); }
 
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.header-user { font-size: 0.8rem; font-weight: 500; color: var(--ink-2); }
+.header-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.header-logout {
+  background: none; border: none; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem; color: var(--ink-3);
+  text-decoration: underline;
+  padding: 0;
+}
+.header-logout:hover { color: var(--red); }
+.header-right.hidden { display: none; }
+
 /* WRAP */
 .wrap {
   max-width: 620px;
@@ -141,6 +162,89 @@ body {
 .field-label { font-size: 0.8rem; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
 .field-hint  { font-size: 0.73rem; font-weight: 400; color: var(--ink-3); }
 
+/* TEXT / EMAIL / PASSWORD INPUT */
+.input-field {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.input-field:focus { border-color: var(--orange); }
+.input-field::placeholder { color: var(--ink-3); font-weight: 400; }
+.input-field.error { border-color: var(--red); }
+
+.field-error {
+  font-size: 0.73rem;
+  color: var(--red);
+  margin-top: 4px;
+  display: none;
+}
+.field-error.visible { display: block; }
+
+/* PASSWORD WRAPPER */
+.pass-wrap { position: relative; }
+.pass-toggle {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  font-size: 0.78rem; color: var(--ink-3);
+  font-family: 'DM Sans', sans-serif;
+}
+.pass-toggle:hover { color: var(--orange); }
+
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 28px;
+  border-bottom: 1.5px solid var(--border);
+}
+.tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 12px 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink-3);
+  cursor: pointer;
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1.5px;
+  transition: all 0.2s;
+}
+.tab-btn.active {
+  color: var(--orange);
+  border-bottom-color: var(--orange);
+}
+.tab-btn:hover:not(.active) { color: var(--ink-2); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* DIVIDER */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0;
+}
+.divider-line { flex: 1; height: 1px; background: var(--border); }
+.divider-text { font-size: 0.75rem; color: var(--ink-3); }
+
+/* FIELD ROW (two columns) */
+.field-row {
+  display: flex;
+  gap: 12px;
+}
+.field-row .field { flex: 1; }
+
 /* NUMBER INPUT */
 .num-wrap { position: relative; }
 .num-wrap input[type="number"] {
@@ -204,7 +308,7 @@ body {
 .formula-note b { color: var(--orange); font-weight: 600; }
 
 /* CALCULAR BUTTON */
-.btn-calcular {
+.btn-primary {
   width: 100%;
   background: var(--orange);
   color: white;
@@ -218,8 +322,9 @@ body {
   margin-top: 8px;
   transition: background 0.15s, transform 0.1s;
 }
-.btn-calcular:hover  { background: #d44d14; }
-.btn-calcular:active { transform: scale(0.99); }
+.btn-primary:hover  { background: #d44d14; }
+.btn-primary:active { transform: scale(0.99); }
+.btn-primary:disabled { background: var(--border); cursor: not-allowed; }
 
 /* RECALCULAR BUTTON */
 .btn-recalcular {
@@ -313,11 +418,28 @@ body {
   animation: slideBack 0.35s ease forwards;
 }
 
+/* WELCOME BADGE */
+.welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--green-bg);
+  border: 1px solid rgba(22,163,74,0.2);
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-bottom: 24px;
+  font-size: 0.82rem;
+  color: var(--green);
+  font-weight: 500;
+}
+
 @media (max-width: 500px) {
   .wrap { padding: 28px 16px 60px; }
   .page-title h2 { font-size: 1.35rem; }
   .result-big { font-size: 3.4rem; }
   .header { padding: 16px 20px; }
+  .field-row { flex-direction: column; gap: 0; }
+  .step-dot-label { font-size: 0.68rem; }
 }
 </style>
 </head>
@@ -326,6 +448,11 @@ body {
 <div class="header">
   <div class="header-dot"></div>
   <h1>Calculadora de Credenciamento &nbsp;<span>— Método R. Cordeiro</span></h1>
+  <div class="header-right hidden" id="headerUser">
+    <span class="header-user" id="headerUserName"></span>
+    <div class="header-avatar" id="headerAvatar"></div>
+    <button class="header-logout" onclick="doLogout()">Sair</button>
+  </div>
 </div>
 
 <div class="wrap">
@@ -334,17 +461,121 @@ body {
   <div class="step-indicator">
     <div class="step-dot">
       <div class="step-dot-circle active" id="dot1">1</div>
-      <div class="step-dot-label active" id="label1">Dados do evento</div>
+      <div class="step-dot-label active" id="label1">Conta</div>
     </div>
-    <div class="step-line" id="stepLine"></div>
+    <div class="step-line" id="stepLine1"></div>
     <div class="step-dot">
       <div class="step-dot-circle idle" id="dot2">2</div>
-      <div class="step-dot-label idle" id="label2">Resultado</div>
+      <div class="step-dot-label idle" id="label2">Dados do evento</div>
+    </div>
+    <div class="step-line" id="stepLine2"></div>
+    <div class="step-dot">
+      <div class="step-dot-circle idle" id="dot3">3</div>
+      <div class="step-dot-label idle" id="label3">Resultado</div>
     </div>
   </div>
 
-  <!-- ── STEP 1 ── -->
+  <!-- ── STEP 1: CADASTRO / LOGIN ── -->
   <div class="step-screen active" id="screen1">
+
+    <div class="page-title">
+      <h2>Crie sua conta ou entre</h2>
+      <p>Para realizar a simulação do credenciamento, precisamos de algumas informações suas.</p>
+    </div>
+
+    <div class="section">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabCadastro" onclick="switchTab('cadastro')">Criar conta</button>
+        <button class="tab-btn" id="tabLogin" onclick="switchTab('login')">Já tenho conta</button>
+      </div>
+
+      <!-- TAB CADASTRO -->
+      <div class="tab-content active" id="contentCadastro">
+        <div class="field">
+          <div class="field-label">Nome completo</div>
+          <input type="text" class="input-field" id="regNome" placeholder="Seu nome completo">
+          <div class="field-error" id="errNome">Informe seu nome completo</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <div class="field-label">E-mail</div>
+            <input type="email" class="input-field" id="regEmail" placeholder="seu@email.com">
+            <div class="field-error" id="errEmail">Informe um e-mail válido</div>
+          </div>
+          <div class="field">
+            <div class="field-label">Telefone <span class="field-hint">— opcional</span></div>
+            <input type="tel" class="input-field" id="regTel" placeholder="(11) 99999-0000">
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Empresa / Organização <span class="field-hint">— opcional</span></div>
+          <input type="text" class="input-field" id="regEmpresa" placeholder="Nome da empresa">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <div class="field-label">Senha</div>
+            <div class="pass-wrap">
+              <input type="password" class="input-field" id="regSenha" placeholder="Mínimo 6 caracteres">
+              <button type="button" class="pass-toggle" onclick="togglePass('regSenha', this)">Mostrar</button>
+            </div>
+            <div class="field-error" id="errSenha">Mínimo de 6 caracteres</div>
+          </div>
+          <div class="field">
+            <div class="field-label">Confirmar senha</div>
+            <div class="pass-wrap">
+              <input type="password" class="input-field" id="regSenha2" placeholder="Repita a senha">
+              <button type="button" class="pass-toggle" onclick="togglePass('regSenha2', this)">Mostrar</button>
+            </div>
+            <div class="field-error" id="errSenha2">As senhas não conferem</div>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="doRegister()">Criar conta e continuar →</button>
+      </div>
+
+      <!-- TAB LOGIN -->
+      <div class="tab-content" id="contentLogin">
+        <div class="field">
+          <div class="field-label">E-mail</div>
+          <input type="email" class="input-field" id="loginEmail" placeholder="seu@email.com">
+          <div class="field-error" id="errLoginEmail">Informe um e-mail válido</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Senha</div>
+          <div class="pass-wrap">
+            <input type="password" class="input-field" id="loginSenha" placeholder="Sua senha">
+            <button type="button" class="pass-toggle" onclick="togglePass('loginSenha', this)">Mostrar</button>
+          </div>
+          <div class="field-error" id="errLoginSenha">Senha incorreta ou conta não encontrada</div>
+        </div>
+
+        <button class="btn-primary" onclick="doLogin()">Entrar →</button>
+
+        <div class="divider">
+          <div class="divider-line"></div>
+          <span class="divider-text">ou</span>
+          <div class="divider-line"></div>
+        </div>
+
+        <p style="font-size: 0.8rem; color: var(--ink-3); text-align: center;">
+          <a href="#" onclick="switchTab('cadastro'); return false;" style="color: var(--orange); text-decoration: none; font-weight: 500;">Criar uma conta nova</a>
+        </p>
+      </div>
+    </div>
+
+  </div>
+  <!-- /STEP 1 -->
+
+  <!-- ── STEP 2: DADOS DO EVENTO ── -->
+  <div class="step-screen" id="screen2">
+
+    <div class="welcome-badge" id="welcomeBadge">
+      ✓ &nbsp;Bem-vindo, <strong id="welcomeName"></strong>!
+    </div>
 
     <div class="page-title">
       <h2>Dados do seu evento</h2>
@@ -447,13 +678,13 @@ body {
       </div>
     </div>
 
-    <button class="btn-calcular" onclick="goToResult()">Calcular →</button>
+    <button class="btn-primary" onclick="goToResult()">Calcular →</button>
 
   </div>
-  <!-- /STEP 1 -->
+  <!-- /STEP 2 -->
 
-  <!-- ── STEP 2 ── -->
-  <div class="step-screen" id="screen2">
+  <!-- ── STEP 3: RESULTADO ── -->
+  <div class="step-screen" id="screen3">
 
     <div class="page-title">
       <h2>Resultado do dimensionamento</h2>
@@ -561,7 +792,7 @@ body {
       </div>
     </div>
 
-    <button class="btn-recalcular" onclick="goBack()">
+    <button class="btn-recalcular" onclick="goBackToData()">
       ← Recalcular
     </button>
 
@@ -570,13 +801,236 @@ body {
     </div>
 
   </div>
-  <!-- /STEP 2 -->
+  <!-- /STEP 3 -->
 
 </div>
 
 <script>
+  /* ── HELPERS ── */
   function fmt(n) { return n.toLocaleString('pt-BR'); }
 
+  function getInitials(name) {
+    return name.split(' ').filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  }
+
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  /* ── TABS ── */
+  function switchTab(tab) {
+    document.getElementById('tabCadastro').classList.toggle('active', tab === 'cadastro');
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('contentCadastro').classList.toggle('active', tab === 'cadastro');
+    document.getElementById('contentLogin').classList.toggle('active', tab === 'login');
+    clearErrors();
+  }
+
+  /* ── PASSWORD TOGGLE ── */
+  function togglePass(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = 'Ocultar';
+    } else {
+      input.type = 'password';
+      btn.textContent = 'Mostrar';
+    }
+  }
+
+  /* ── VALIDATION ── */
+  function showErr(id, inputId) {
+    document.getElementById(id).classList.add('visible');
+    if (inputId) document.getElementById(inputId).classList.add('error');
+  }
+  function hideErr(id, inputId) {
+    document.getElementById(id).classList.remove('visible');
+    if (inputId) document.getElementById(inputId).classList.remove('error');
+  }
+  function clearErrors() {
+    document.querySelectorAll('.field-error').forEach(e => e.classList.remove('visible'));
+    document.querySelectorAll('.input-field').forEach(e => e.classList.remove('error'));
+  }
+
+  /* ── PHONE MASK ── */
+  document.getElementById('regTel').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g, '');
+    if (v.length > 11) v = v.slice(0, 11);
+    if (v.length > 6) v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+    else if (v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
+    else if (v.length > 0) v = `(${v}`;
+    e.target.value = v;
+  });
+
+  /* ── REGISTER ── */
+  async function doRegister() {
+    clearErrors();
+    let valid = true;
+
+    const nome   = document.getElementById('regNome').value.trim();
+    const email  = document.getElementById('regEmail').value.trim();
+    const tel    = document.getElementById('regTel').value.trim();
+    const empresa = document.getElementById('regEmpresa').value.trim();
+    const senha  = document.getElementById('regSenha').value;
+    const senha2 = document.getElementById('regSenha2').value;
+
+    if (!nome || nome.length < 3) { showErr('errNome', 'regNome'); valid = false; }
+    if (!isValidEmail(email))     { showErr('errEmail', 'regEmail'); valid = false; }
+    if (senha.length < 6)        { showErr('errSenha', 'regSenha'); valid = false; }
+    if (senha !== senha2)         { showErr('errSenha2', 'regSenha2'); valid = false; }
+
+    if (!valid) return;
+
+    try {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ nome, email, telefone: tel, empresa, senha })
+      });
+      const data = await res.json();
+
+      if (!data.ok) {
+        if (data.field === 'email') {
+          document.getElementById('errEmail').textContent = data.msg;
+          showErr('errEmail', 'regEmail');
+        } else if (data.field === 'nome') {
+          showErr('errNome', 'regNome');
+        } else if (data.field === 'senha') {
+          showErr('errSenha', 'regSenha');
+        }
+        return;
+      }
+
+      goToData(data.user.nome);
+    } catch (err) {
+      alert('Erro de conexão. Tente novamente.');
+    }
+  }
+
+  /* ── LOGIN ── */
+  async function doLogin() {
+    clearErrors();
+    let valid = true;
+
+    const email = document.getElementById('loginEmail').value.trim();
+    const senha = document.getElementById('loginSenha').value;
+
+    if (!isValidEmail(email)) { showErr('errLoginEmail', 'loginEmail'); valid = false; }
+    if (!valid) return;
+
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ email, senha })
+      });
+      const data = await res.json();
+
+      if (!data.ok) {
+        showErr('errLoginSenha', 'loginSenha');
+        return;
+      }
+
+      goToData(data.user.nome);
+    } catch (err) {
+      alert('Erro de conexão. Tente novamente.');
+    }
+  }
+
+  /* ── LOGOUT ── */
+  async function doLogout() {
+    await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+    location.reload();
+  }
+
+  /* ── NAVIGATION ── */
+  function updateIndicator(activeStep) {
+    // Step 1
+    document.getElementById('dot1').className = 'step-dot-circle ' + (activeStep === 1 ? 'active' : 'done');
+    document.getElementById('label1').className = 'step-dot-label ' + (activeStep === 1 ? 'active' : 'idle');
+    // Line 1
+    document.getElementById('stepLine1').className = 'step-line' + (activeStep >= 2 ? ' done' : '');
+    // Step 2
+    document.getElementById('dot2').className = 'step-dot-circle ' + (activeStep === 2 ? 'active' : activeStep > 2 ? 'done' : 'idle');
+    document.getElementById('label2').className = 'step-dot-label ' + (activeStep === 2 ? 'active' : 'idle');
+    // Line 2
+    document.getElementById('stepLine2').className = 'step-line' + (activeStep >= 3 ? ' done' : '');
+    // Step 3
+    document.getElementById('dot3').className = 'step-dot-circle ' + (activeStep === 3 ? 'active' : 'idle');
+    document.getElementById('label3').className = 'step-dot-label ' + (activeStep === 3 ? 'active' : 'idle');
+  }
+
+  function showScreen(num, direction) {
+    document.querySelectorAll('.step-screen').forEach(s => s.classList.remove('active', 'slide-in', 'slide-back'));
+    const screen = document.getElementById('screen' + num);
+    screen.classList.add('active', direction === 'back' ? 'slide-back' : 'slide-in');
+    screen.addEventListener('animationend', () => screen.classList.remove('slide-in', 'slide-back'), { once: true });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showHeaderUser(nome) {
+    const el = document.getElementById('headerUser');
+    el.classList.remove('hidden');
+    document.getElementById('headerUserName').textContent = nome;
+    document.getElementById('headerAvatar').textContent = getInitials(nome);
+  }
+
+  function goToData(nome) {
+    showHeaderUser(nome);
+    document.getElementById('welcomeName').textContent = nome.split(' ')[0];
+    updateIndicator(2);
+    showScreen(2, 'forward');
+
+    // Hide welcome badge after 4s
+    setTimeout(() => {
+      const badge = document.getElementById('welcomeBadge');
+      badge.style.transition = 'opacity 0.4s, transform 0.4s';
+      badge.style.opacity = '0';
+      badge.style.transform = 'translateY(-8px)';
+      setTimeout(() => badge.style.display = 'none', 400);
+    }, 4000);
+  }
+
+  function goToResult() {
+    calc();
+    updateIndicator(3);
+    showScreen(3, 'forward');
+  }
+
+  function goBackToData() {
+    updateIndicator(2);
+    showScreen(2, 'back');
+  }
+
+  /* ── CHECK SESSION ON LOAD ── */
+  (async function checkSession() {
+    try {
+      const res = await fetch('/api/me', { credentials: 'same-origin' });
+      const data = await res.json();
+
+      if (data.ok && data.user) {
+        showHeaderUser(data.user.nome);
+        document.getElementById('welcomeName').textContent = data.user.nome.split(' ')[0];
+        document.getElementById('screen1').classList.remove('active');
+        document.getElementById('screen2').classList.add('active');
+        updateIndicator(2);
+
+        setTimeout(() => {
+          const badge = document.getElementById('welcomeBadge');
+          badge.style.transition = 'opacity 0.4s, transform 0.4s';
+          badge.style.opacity = '0';
+          badge.style.transform = 'translateY(-8px)';
+          setTimeout(() => badge.style.display = 'none', 400);
+        }, 3000);
+      }
+    } catch (err) {
+      // Sem conexão com backend, fica na tela de login
+    }
+  })();
+
+  /* ── SLIDERS ── */
   function updateSliders() {
     document.getElementById('janelaVal').textContent    = document.getElementById('janela').value;
     document.getElementById('picoVal').textContent      = document.getElementById('pico').value;
@@ -599,6 +1053,7 @@ body {
       `Tempo médio ponderado = (${Math.round(pctR*100)}% × ${tRap}s) + (${Math.round(pctE*100)}% × ${tExt}s) = <b>${T} segundos</b>`;
   }
 
+  /* ── CALC ── */
   function calc() {
     const total     = parseInt(document.getElementById('total').value) || 0;
     const janelaMin = parseInt(document.getElementById('janela').value);
@@ -651,39 +1106,6 @@ body {
     }
   }
 
-  function goToResult() {
-    calc();
-    document.getElementById('screen1').classList.remove('active');
-    const s2 = document.getElementById('screen2');
-    s2.classList.add('active', 'slide-in');
-    s2.addEventListener('animationend', () => s2.classList.remove('slide-in'), { once: true });
-
-    // Update indicators
-    document.getElementById('dot1').className  = 'step-dot-circle done';
-    document.getElementById('dot2').className  = 'step-dot-circle active';
-    document.getElementById('label1').className = 'step-dot-label idle';
-    document.getElementById('label2').className = 'step-dot-label active';
-    document.getElementById('stepLine').className = 'step-line done';
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function goBack() {
-    document.getElementById('screen2').classList.remove('active');
-    const s1 = document.getElementById('screen1');
-    s1.classList.add('active', 'slide-back');
-    s1.addEventListener('animationend', () => s1.classList.remove('slide-back'), { once: true });
-
-    // Update indicators
-    document.getElementById('dot1').className  = 'step-dot-circle active';
-    document.getElementById('dot2').className  = 'step-dot-circle idle';
-    document.getElementById('label1').className = 'step-dot-label active';
-    document.getElementById('label2').className = 'step-dot-label idle';
-    document.getElementById('stepLine').className = 'step-line';
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
   let raf;
   function animNum(id, target) {
     const el   = document.getElementById(id);
@@ -697,9 +1119,17 @@ body {
     })(t0);
   }
 
-  // Live update sliders and formula on step 1
+  // Live update sliders
   ['janela','pico','pctRapido','margem','tempoRapido','tempoExtendido'].forEach(id =>
     document.getElementById(id).addEventListener('input', updateSliders)
+  );
+
+  // Enter key support on forms
+  ['regNome','regEmail','regTel','regEmpresa','regSenha','regSenha2'].forEach(id =>
+    document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); })
+  );
+  ['loginEmail','loginSenha'].forEach(id =>
+    document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); })
   );
 </script>
 </body>
