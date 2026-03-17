@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Credenciamento</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --orange: #E8581A;
+  --orange-bg: rgba(232,88,26,0.08);
+  --orange-border: rgba(232,88,26,0.3);
+  --bg: #F7F6F4;
+  --white: #FFFFFF;
+  --ink: #1A1A1A;
+  --ink-2: #555;
+  --ink-3: #999;
+  --border: #E2E0DC;
+  --green: #16A34A;
+  --green-bg: rgba(22,163,74,0.08);
+  --yellow-bg: rgba(180,83,9,0.08);
+  --yellow: #B45309;
+  --red: #DC2626;
+  --red-bg: rgba(220,38,38,0.08);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* HEADER */
+.header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-dot { width: 9px; height: 9px; background: var(--orange); border-radius: 50%; flex-shrink: 0; }
+.header h1 { font-size: 0.92rem; font-weight: 600; color: var(--ink); }
+.header span { font-size: 0.85rem; font-weight: 400; color: var(--ink-3); }
+
+/* WRAP */
+.wrap {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 44px 24px 80px;
+}
+
+/* STEP INDICATOR */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 36px;
+}
+
+.step-dot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-dot-circle {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+.step-dot-circle.active { background: var(--orange); color: white; }
+.step-dot-circle.done   { background: var(--orange); color: white; }
+.step-dot-circle.idle   { background: var(--border); color: var(--ink-3); }
+
+.step-dot-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+.step-dot-label.active { color: var(--ink); }
+.step-dot-label.idle   { color: var(--ink-3); }
+
+.step-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  margin: 0 12px;
+  transition: background 0.3s;
+}
+.step-line.done { background: var(--orange); }
+
+/* PAGE TITLE */
+.page-title { margin-bottom: 28px; }
+.page-title h2 { font-size: 1.55rem; font-weight: 700; color: var(--ink); line-height: 1.2; margin-bottom: 6px; }
+.page-title p  { font-size: 0.87rem; color: var(--ink-2); max-width: 460px; line-height: 1.65; }
+
+/* SECTION CARD */
+.section {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 10px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.section-num {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--orange);
+  background: var(--orange-bg);
+  border-radius: 4px;
+  padding: 2px 7px;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.section-title { font-size: 0.92rem; font-weight: 600; color: var(--ink); }
+
+/* FIELD */
+.field { margin-bottom: 18px; }
+.field:last-child { margin-bottom: 0; }
+
+.field-label { font-size: 0.8rem; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+.field-hint  { font-size: 0.73rem; font-weight: 400; color: var(--ink-3); }
+
+/* NUMBER INPUT */
+.num-wrap { position: relative; }
+.num-wrap input[type="number"] {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 80px 11px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.15s;
+  -moz-appearance: textfield;
+}
+.num-wrap input[type="number"]::-webkit-outer-spin-button,
+.num-wrap input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+.num-wrap input[type="number"]:focus { border-color: var(--orange); }
+.num-unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--ink-3); pointer-events: none; }
+
+/* SLIDER */
+.slider-row { display: flex; align-items: center; gap: 14px; }
+.slider-row input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+}
+.slider-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--orange);
+  border: 3px solid var(--white);
+  box-shadow: 0 0 0 1.5px var(--orange);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.slider-row input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.slider-val { font-size: 0.92rem; font-weight: 700; color: var(--ink); min-width: 52px; text-align: right; }
+
+/* MIX BAR */
+.mix-bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin: 12px 0 7px; }
+.mix-bar-fill { height: 100%; background: var(--orange); border-radius: 3px; transition: width 0.2s ease; }
+.mix-tags { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--ink-3); }
+.mix-tags b { color: var(--ink); font-weight: 600; }
+
+.formula-note {
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 10px 13px;
+  margin-top: 14px;
+  font-size: 0.78rem;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.formula-note b { color: var(--orange); font-weight: 600; }
+
+/* CALCULAR BUTTON */
+.btn-calcular {
+  width: 100%;
+  background: var(--orange);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-calcular:hover  { background: #d44d14; }
+.btn-calcular:active { transform: scale(0.99); }
+
+/* RECALCULAR BUTTON */
+.btn-recalcular {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+  margin-top: 16px;
+}
+.btn-recalcular:hover { border-color: var(--orange); color: var(--orange); }
+
+/* RESULT CARD */
+.result-card {
+  background: #1A1A1A;
+  border-radius: 10px;
+  padding: 28px 24px;
+  margin-bottom: 10px;
+}
+.result-eyebrow { font-size: 0.72rem; font-weight: 500; color: #777; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+.result-row { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 8px; }
+.result-big { font-size: 4.2rem; font-weight: 700; color: var(--orange); line-height: 1; }
+.result-caption { padding-bottom: 6px; }
+.result-caption p { font-size: 0.95rem; font-weight: 500; color: #fff; line-height: 1.3; }
+.result-caption small { font-size: 0.76rem; color: #777; }
+.result-sub { font-size: 0.8rem; color: #666; margin-bottom: 14px; }
+.result-sub b { color: #aaa; font-weight: 500; }
+
+/* RISK PILL */
+.risk-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 0.76rem; font-weight: 500; padding: 5px 12px; border-radius: 20px; }
+.risk-pill.ok   { background: rgba(22,163,74,0.15);  color: #4ADE80; }
+.risk-pill.warn { background: rgba(234,179,8,0.15);  color: #FCD34D; }
+.risk-pill.bad  { background: rgba(220,38,38,0.15);  color: #F87171; }
+.risk-dot { width: 6px; height: 6px; border-radius: 50%; animation: blink 1.8s ease-in-out infinite; }
+.risk-pill.ok .risk-dot   { background: #4ADE80; }
+.risk-pill.warn .risk-dot { background: #FCD34D; }
+.risk-pill.bad .risk-dot  { background: #F87171; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* STEPS DETAIL */
+.steps { display: flex; flex-direction: column; }
+.step { display: flex; align-items: flex-start; gap: 13px; padding: 15px 0; border-bottom: 1px solid var(--border); }
+.step:first-child { padding-top: 0; }
+.step:last-child { border-bottom: none; padding-bottom: 0; }
+.step-circle { width: 24px; height: 24px; border-radius: 50%; background: var(--orange-bg); border: 1.5px solid var(--orange-border); display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 700; color: var(--orange); flex-shrink: 0; margin-top: 1px; }
+.step-body { flex: 1; }
+.step-name   { font-size: 0.83rem; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.step-detail { font-size: 0.76rem; color: var(--ink-3); line-height: 1.4; }
+.step-val { font-size: 0.97rem; font-weight: 700; color: var(--orange); text-align: right; white-space: nowrap; }
+.step-sub { font-size: 0.68rem; color: var(--ink-3); text-align: right; }
+
+/* CHECKLIST */
+.checklist { display: flex; flex-direction: column; gap: 9px; }
+.check-row { display: flex; align-items: center; gap: 9px; font-size: 0.81rem; color: var(--ink-2); }
+.check-ico { width: 19px; height: 19px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.62rem; font-weight: 700; flex-shrink: 0; }
+.check-ico.yes  { background: var(--green-bg);  color: var(--green);  }
+.check-ico.warn { background: var(--yellow-bg); color: var(--yellow); }
+.check-ico.no   { background: var(--red-bg);    color: var(--red);    }
+
+/* FOOTER */
+.footer-note { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border); font-size: 0.76rem; color: var(--ink-3); line-height: 1.7; }
+.footer-note b { color: var(--ink-2); font-weight: 500; }
+
+/* TRANSITIONS */
+.step-screen { display: none; }
+.step-screen.active { display: block; }
+
+.step-screen.slide-in {
+  animation: slideIn 0.35s ease forwards;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideBack {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.step-screen.slide-back {
+  animation: slideBack 0.35s ease forwards;
+}
+
+@media (max-width: 500px) {
+  .wrap { padding: 28px 16px 60px; }
+  .page-title h2 { font-size: 1.35rem; }
+  .result-big { font-size: 3.4rem; }
+  .header { padding: 16px 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-dot"></div>
+  <h1>Calculadora de Credenciamento &nbsp;<span>— Método R. Cordeiro</span></h1>
+</div>
+
+<div class="wrap">
+
+  <!-- STEP INDICATOR -->
+  <div class="step-indicator">
+    <div class="step-dot">
+      <div class="step-dot-circle active" id="dot1">1</div>
+      <div class="step-dot-label active" id="label1">Dados do evento</div>
+    </div>
+    <div class="step-line" id="stepLine"></div>
+    <div class="step-dot">
+      <div class="step-dot-circle idle" id="dot2">2</div>
+      <div class="step-dot-label idle" id="label2">Resultado</div>
+    </div>
+  </div>
+
+  <!-- ── STEP 1 ── -->
+  <div class="step-screen active" id="screen1">
+
+    <div class="page-title">
+      <h2>Dados do seu evento</h2>
+      <p>Preencha as informações abaixo. Usaremos a fórmula <strong>Posições = (P × T) ÷ D</strong> para calcular o dimensionamento correto.</p>
+    </div>
+
+    <!-- 01 Participantes -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <span class="section-title">Total de participantes esperados</span>
+      </div>
+      <div class="field">
+        <div class="field-label">Inscritos confirmados <span class="field-hint">— use o número total do evento</span></div>
+        <div class="num-wrap">
+          <input type="number" id="total" value="1200" min="1" max="100000">
+          <span class="num-unit">pessoas</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 Janela Crítica -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <span class="section-title">Janela Crítica de chegada</span>
+      </div>
+      <div class="field">
+        <div class="field-label">Duração do pico de chegadas <span class="field-hint">— padrão: 90 min</span></div>
+        <div class="slider-row">
+          <input type="range" id="janela" min="30" max="180" value="90" step="5">
+          <div class="slider-val"><span id="janelaVal">90</span> min</div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">% do público que chega no pico <span class="field-hint">— padrão: 70%</span></div>
+        <div class="slider-row">
+          <input type="range" id="pico" min="50" max="90" value="70" step="5">
+          <div class="slider-val"><span id="picoVal">70</span>%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 Perfil de atendimento -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <span class="section-title">Perfil de atendimento</span>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Atendimento rápido <span class="field-hint">— inscrição ok, credencial pronta</span></div>
+        <div class="num-wrap">
+          <input type="number" id="tempoRapido" value="30" min="5" max="120">
+          <span class="num-unit">segundos</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Atendimento com pendência <span class="field-hint">— incompleto, dúvidas, pagamentos</span></div>
+        <div class="num-wrap">
+          <input type="number" id="tempoExtendido" value="90" min="30" max="300">
+          <span class="num-unit">segundos</span>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:20px;">
+        <div class="field-label">% de atendimentos rápidos <span class="field-hint">— o restante será estendido</span></div>
+        <div class="slider-row">
+          <input type="range" id="pctRapido" min="30" max="90" value="70" step="5">
+          <div class="slider-val"><span id="pctRapidoVal">70</span>%</div>
+        </div>
+      </div>
+
+      <div class="mix-bar">
+        <div class="mix-bar-fill" id="mixFill" style="width:70%"></div>
+      </div>
+      <div class="mix-tags">
+        <span><b id="mixRap">70%</b> rápido · <span id="mixRapTime">30s</span></span>
+        <span><b id="mixExt">30%</b> estendido · <span id="mixExtTime">90s</span></span>
+      </div>
+
+      <div class="formula-note" id="formulaNote">
+        Tempo médio ponderado = (70% × 30s) + (30% × 90s) = <b>48 segundos</b>
+      </div>
+    </div>
+
+    <!-- 04 Margem -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <span class="section-title">Margem de segurança</span>
+      </div>
+      <div class="field">
+        <div class="field-label">Margem sobre o mínimo calculado <span class="field-hint">— recomendado: 20–30%</span></div>
+        <div class="slider-row">
+          <input type="range" id="margem" min="0" max="50" value="30" step="5">
+          <div class="slider-val"><span id="margemVal">30</span>%</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-calcular" onclick="goToResult()">Calcular →</button>
+
+  </div>
+  <!-- /STEP 1 -->
+
+  <!-- ── STEP 2 ── -->
+  <div class="step-screen" id="screen2">
+
+    <div class="page-title">
+      <h2>Resultado do dimensionamento</h2>
+      <p>Com base nos dados informados, veja abaixo o número de posições necessárias e o detalhamento de cada etapa do cálculo.</p>
+    </div>
+
+    <!-- Resultado -->
+    <div class="result-card">
+      <div class="result-eyebrow">Posições necessárias</div>
+      <div class="result-row">
+        <div class="result-big" id="resultNum">11</div>
+        <div class="result-caption">
+          <p>posições de credenciamento</p>
+          <small>total recomendado com margem de segurança</small>
+        </div>
+      </div>
+      <div class="result-sub">
+        Mínimo técnico: <b id="resultMin">8</b> &nbsp;+&nbsp; margem: <b id="resultMargem">3</b> posições
+      </div>
+      <div id="riskPill" class="risk-pill ok">
+        <span class="risk-dot"></span>
+        <span id="riskText">Dimensionamento adequado</span>
+      </div>
+    </div>
+
+    <!-- Detalhamento -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">→</span>
+        <span class="section-title">Como chegamos a esse número</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-circle">1</div>
+          <div class="step-body">
+            <div class="step-name">Público na Janela Crítica (P)</div>
+            <div class="step-detail" id="s1desc">1.200 × 70%</div>
+          </div>
+          <div>
+            <div class="step-val" id="s1val">840</div>
+            <div class="step-sub">pessoas</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-circle">2</div>
+          <div class="step-body">
+            <div class="step-name">Janela Crítica em segundos (D)</div>
+            <div class="step-detail" id="s2desc">90 min × 60</div>
+          </div>
+          <div>
+            <div class="step-val" id="s2val">5.400</div>
+            <div class="step-sub">segundos</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-circle">3</div>
+          <div class="step-body">
+            <div class="step-name">Tempo médio ponderado (T)</div>
+            <div class="step-detail" id="s3desc">(70% × 30s) + (30% × 90s)</div>
+          </div>
+          <div>
+            <div class="step-val" id="s3val">48s</div>
+            <div class="step-sub">por pessoa</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-circle">4</div>
+          <div class="step-body">
+            <div class="step-name">Posições mínimas — (P × T) ÷ D</div>
+            <div class="step-detail" id="s4desc">(840 × 48) ÷ 5.400</div>
+          </div>
+          <div>
+            <div class="step-val" id="s4val">8</div>
+            <div class="step-sub">mínimo técnico</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-circle">5</div>
+          <div class="step-body">
+            <div class="step-name">Margem de segurança</div>
+            <div class="step-detail">Cobre imprevistos: faltas, falhas técnicas, picos concentrados</div>
+          </div>
+          <div>
+            <div class="step-val" id="s5val">+3</div>
+            <div class="step-sub">extra</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Checklist -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">✓</span>
+        <span class="section-title">Checklist do projeto</span>
+      </div>
+      <div class="checklist">
+        <div class="check-row"><div class="check-ico yes">✓</div><span>O tempo médio considera atendimentos estendidos?</span></div>
+        <div class="check-row"><div class="check-ico yes">✓</div><span>O percentual de público no pico foi estimado?</span></div>
+        <div class="check-row"><div class="check-ico yes">✓</div><span>A Janela Crítica foi definida corretamente?</span></div>
+        <div class="check-row"><div class="check-ico yes">✓</div><span>O número de pessoas no pico foi calculado?</span></div>
+        <div class="check-row"><div class="check-ico yes">✓</div><span>A equação de dimensionamento foi aplicada?</span></div>
+        <div class="check-row"><div class="check-ico yes" id="ck6">✓</div><span>Foi adicionada margem de segurança (20–30%)?</span></div>
+        <div class="check-row"><div class="check-ico yes">✓</div><span>A equipe está preparada para o pior cenário provável?</span></div>
+      </div>
+    </div>
+
+    <button class="btn-recalcular" onclick="goBack()">
+      ← Recalcular
+    </button>
+
+    <div class="footer-note">
+      <b>Método Rodrigo Cordeiro</b> — baseado no Insight "Dimensionar em vez de estimar: Credenciamento de Congressos e Feiras de Negócios". Os valores padrão refletem o comportamento típico de eventos com solenidade de abertura.
+    </div>
+
+  </div>
+  <!-- /STEP 2 -->
+
+</div>
+
+<script>
+  function fmt(n) { return n.toLocaleString('pt-BR'); }
+
+  function updateSliders() {
+    document.getElementById('janelaVal').textContent    = document.getElementById('janela').value;
+    document.getElementById('picoVal').textContent      = document.getElementById('pico').value;
+    document.getElementById('pctRapidoVal').textContent = document.getElementById('pctRapido').value;
+    document.getElementById('margemVal').textContent    = document.getElementById('margem').value;
+
+    const pctR = parseInt(document.getElementById('pctRapido').value) / 100;
+    const pctE = 1 - pctR;
+    const tRap = parseInt(document.getElementById('tempoRapido').value) || 30;
+    const tExt = parseInt(document.getElementById('tempoExtendido').value) || 90;
+
+    document.getElementById('mixFill').style.width  = Math.round(pctR * 100) + '%';
+    document.getElementById('mixRap').textContent   = Math.round(pctR * 100) + '%';
+    document.getElementById('mixExt').textContent   = Math.round(pctE * 100) + '%';
+    document.getElementById('mixRapTime').textContent = tRap + 's';
+    document.getElementById('mixExtTime').textContent = tExt + 's';
+
+    const T = Math.round((pctR * tRap) + (pctE * tExt));
+    document.getElementById('formulaNote').innerHTML =
+      `Tempo médio ponderado = (${Math.round(pctR*100)}% × ${tRap}s) + (${Math.round(pctE*100)}% × ${tExt}s) = <b>${T} segundos</b>`;
+  }
+
+  function calc() {
+    const total     = parseInt(document.getElementById('total').value) || 0;
+    const janelaMin = parseInt(document.getElementById('janela').value);
+    const picoPct   = parseInt(document.getElementById('pico').value) / 100;
+    const pctR      = parseInt(document.getElementById('pctRapido').value) / 100;
+    const pctE      = 1 - pctR;
+    const margemPct = parseInt(document.getElementById('margem').value) / 100;
+    const tRap      = parseInt(document.getElementById('tempoRapido').value) || 30;
+    const tExt      = parseInt(document.getElementById('tempoExtendido').value) || 90;
+
+    const T      = Math.round((pctR * tRap) + (pctE * tExt));
+    const P      = Math.round(total * picoPct);
+    const D      = janelaMin * 60;
+    const minPos = Math.ceil((P * T) / D);
+    const extra  = Math.ceil(minPos * margemPct);
+    const total2 = minPos + extra;
+
+    document.getElementById('s1desc').textContent = `${fmt(total)} × ${Math.round(picoPct*100)}%`;
+    document.getElementById('s1val').textContent  = fmt(P);
+    document.getElementById('s2desc').textContent = `${janelaMin} min × 60`;
+    document.getElementById('s2val').textContent  = fmt(D);
+    document.getElementById('s3desc').textContent = `(${Math.round(pctR*100)}% × ${tRap}s) + (${Math.round(pctE*100)}% × ${tExt}s)`;
+    document.getElementById('s3val').textContent  = T + 's';
+    document.getElementById('s4desc').textContent = `(${fmt(P)} × ${T}) ÷ ${fmt(D)}`;
+    document.getElementById('s4val').textContent  = minPos;
+    document.getElementById('s5val').textContent  = '+' + extra;
+
+    animNum('resultNum', total2);
+    document.getElementById('resultMin').textContent    = minPos;
+    document.getElementById('resultMargem').textContent = extra;
+
+    const pill = document.getElementById('riskPill');
+    const txt  = document.getElementById('riskText');
+    pill.className = 'risk-pill';
+    if (margemPct === 0) {
+      pill.classList.add('bad');  txt.textContent = 'Sem margem — risco alto de filas';
+    } else if (margemPct < 0.2) {
+      pill.classList.add('warn'); txt.textContent = 'Margem abaixo do recomendado (20–30%)';
+    } else {
+      pill.classList.add('ok');   txt.textContent = 'Dimensionamento adequado';
+    }
+
+    const ck6 = document.getElementById('ck6');
+    if (margemPct >= 0.2 && margemPct <= 0.3) {
+      ck6.className = 'check-ico yes';  ck6.textContent = '✓';
+    } else if (margemPct > 0) {
+      ck6.className = 'check-ico warn'; ck6.textContent = '!';
+    } else {
+      ck6.className = 'check-ico no';   ck6.textContent = '✕';
+    }
+  }
+
+  function goToResult() {
+    calc();
+    document.getElementById('screen1').classList.remove('active');
+    const s2 = document.getElementById('screen2');
+    s2.classList.add('active', 'slide-in');
+    s2.addEventListener('animationend', () => s2.classList.remove('slide-in'), { once: true });
+
+    // Update indicators
+    document.getElementById('dot1').className  = 'step-dot-circle done';
+    document.getElementById('dot2').className  = 'step-dot-circle active';
+    document.getElementById('label1').className = 'step-dot-label idle';
+    document.getElementById('label2').className = 'step-dot-label active';
+    document.getElementById('stepLine').className = 'step-line done';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goBack() {
+    document.getElementById('screen2').classList.remove('active');
+    const s1 = document.getElementById('screen1');
+    s1.classList.add('active', 'slide-back');
+    s1.addEventListener('animationend', () => s1.classList.remove('slide-back'), { once: true });
+
+    // Update indicators
+    document.getElementById('dot1').className  = 'step-dot-circle active';
+    document.getElementById('dot2').className  = 'step-dot-circle idle';
+    document.getElementById('label1').className = 'step-dot-label active';
+    document.getElementById('label2').className = 'step-dot-label idle';
+    document.getElementById('stepLine').className = 'step-line';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  let raf;
+  function animNum(id, target) {
+    const el   = document.getElementById(id);
+    const from = parseInt(el.textContent) || 0;
+    const t0   = performance.now();
+    if (raf) cancelAnimationFrame(raf);
+    (function tick(now) {
+      const p = Math.min((now - t0) / 400, 1);
+      el.textContent = Math.round(from + (target - from) * (1 - Math.pow(1-p, 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  // Live update sliders and formula on step 1
+  ['janela','pico','pctRapido','margem','tempoRapido','tempoExtendido'].forEach(id =>
+    document.getElementById(id).addEventListener('input', updateSliders)
+  );
+</script>
+</body>
+</html>
